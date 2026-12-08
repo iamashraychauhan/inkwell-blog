@@ -15,6 +15,35 @@ from blog.models import Category, Comment, Post, PostLike, Tag
 
 PASSWORD = "inkwell-demo-2025"
 
+# Editorial cover photos (Unsplash CDN), one per post, matched to the topic
+COVERS = [
+    "1544383835-bda2bc66a55d",  # database index — server room
+    "1561070791-2526d30994b5",  # second read — design desk
+    "1555066931-4365d14bab8c",  # N+1 queries — code
+    "1550751827-4bd374c3f58b",  # RBAC — security
+    "1455390582262-044cdead277a",  # style guide for words — notebook
+    "1551288049-bebda4e38f71",  # full-text search — data dashboard
+    "1499750310107-5fef28a66643",  # boring technology — laptop desk
+    "1586717791821-3f44a563fa4c",  # pagination UX — interface sketches
+    "1563986768609-322da13575f3",  # JWT refresh — lock / security
+    "1558655146-9f40138edfeb",  # colour systems — palette
+    "1522071820081-009f0129c71c",  # remote teams — team
+    "1460925895917-afdab827c52f",  # EXPLAIN ANALYZE — analytics
+    "1488190211105-8b0e65b80b4e",  # on writing things down — writing
+    "1517694712202-14dd9538aa97",  # command palette — laptop
+    "1456324504439-367cee3b3c32",  # margins & measure — books
+    "1558494949-ef010cbdcc31",  # caching — servers
+    "1521737604893-d14cc237f11d",  # moderation & community — meeting
+    "1504639725590-34d0984388bd",  # indexes you should not create — code
+    "1498050108023-c5249f4df085",  # small software — code on laptop
+    "1559028012-481c04fa702d",  # microinteractions — UI design
+]
+cover_url = lambda i: f"https://images.unsplash.com/photo-{COVERS[i % len(COVERS)]}?auto=format&fit=crop&w=1400&q=80"
+
+AVATARS = {
+    "admin": "women/44", "editor": "men/32", "ada": "women/68", "linus": "men/75", "reader": "women/90",
+}
+
 CATEGORIES = [
     ("Engineering", "#E5482B", "Systems, code and the craft of building software."),
     ("Design", "#2F5D50", "Interfaces, type and the shape of things."),
@@ -138,7 +167,7 @@ class Command(BaseCommand):
         def user(username, role, first, last, bio):
             u, _ = User.objects.get_or_create(username=username, defaults={"email": f"{username}@inkwell.dev"})
             u.role, u.first_name, u.last_name, u.bio = role, first, last, bio
-            u.avatar_url = f"https://api.dicebear.com/9.x/notionists/svg?seed={username}"
+            u.avatar_url = f"https://randomuser.me/api/portraits/{AVATARS.get(username, 'men/1')}.jpg"
             if role == User.Role.ADMIN:
                 u.is_superuser = u.is_staff = True
             u.set_password(PASSWORD)
@@ -166,7 +195,7 @@ class Command(BaseCommand):
                 title=title,
                 excerpt=lede,
                 body=make_body(lede, title, tags),
-                cover_image=f"https://picsum.photos/seed/inkwell{i}/1400/900",
+                cover_image=cover_url(i),
                 category=cats[cat],
                 status=status,
                 featured=i in (0, 3, 9),

@@ -1,0 +1,15 @@
+# Netlify builds the React frontend from /frontend.
+# Set VITE_API_URL in Netlify (Site configuration > Environment variables) to your
+# Render API address ending in /api, e.g. https://inkwell-api.onrender.com/api
+[build]
+  base = "frontend"
+  command = "npm install && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
